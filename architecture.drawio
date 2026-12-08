@@ -1,0 +1,109 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Гибридная платформа">
+    <mxGraphModel grid="1" page="1" pageWidth="1300" pageHeight="750">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="erp" value="&lt;b&gt;Продажи&lt;/b&gt;&lt;br&gt;PostgreSQL · заказы и суммы" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;spacing=8;fillColor=#dcebf8;strokeColor=#536779;fontColor=#182d3d;">
+          <mxGeometry as="geometry" x="30" y="80" width="195" height="82" />
+        </mxCell>
+        <mxCell id="fx" value="&lt;b&gt;Казначейство&lt;/b&gt;&lt;br&gt;Внешний API курса" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;spacing=8;fillColor=#d9f1e8;strokeColor=#536779;fontColor=#182d3d;">
+          <mxGeometry as="geometry" x="30" y="275" width="195" height="82" />
+        </mxCell>
+        <mxCell id="batch" value="&lt;b&gt;Локальный контур&lt;/b&gt;&lt;br&gt;CDC → SCD2 / Iceberg&lt;br&gt;Airflow · суточная выгрузка" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;spacing=8;fillColor=#dcebf8;strokeColor=#536779;fontColor=#182d3d;">
+          <mxGeometry as="geometry" x="285" y="70" width="225" height="102" />
+        </mxCell>
+        <mxCell id="stream" value="&lt;b&gt;Облачный контур&lt;/b&gt;&lt;br&gt;Сборщик → Kafka → обработчик" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;spacing=8;fillColor=#d9f1e8;strokeColor=#536779;fontColor=#182d3d;">
+          <mxGeometry as="geometry" x="285" y="265" width="225" height="102" />
+        </mxCell>
+        <mxCell id="lake" value="&lt;b&gt;Lakehouse&lt;/b&gt;&lt;br&gt;Iceberg · sales_daily и fx_daily&lt;br&gt;S3 · версии и сырые данные" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;spacing=8;fillColor=#fff0d2;strokeColor=#536779;fontColor=#182d3d;">
+          <mxGeometry as="geometry" x="580" y="155" width="220" height="102" />
+        </mxCell>
+        <mxCell id="model" value="&lt;b&gt;FP&amp;A&lt;/b&gt;&lt;br&gt;Признаки as-of → модель&lt;br&gt;Реестр запусков и прогнозов" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;spacing=8;fillColor=#eee4fa;strokeColor=#536779;fontColor=#182d3d;">
+          <mxGeometry as="geometry" x="865" y="155" width="220" height="102" />
+        </mxCell>
+        <mxCell id="bi" value="&lt;b&gt;API и BI&lt;/b&gt;&lt;br&gt;Факт / прогноз" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;spacing=8;fillColor=#eee4fa;strokeColor=#536779;fontColor=#182d3d;">
+          <mxGeometry as="geometry" x="1135" y="155" width="125" height="102" />
+        </mxCell>
+        <mxCell id="catalog" value="&lt;b&gt;OpenMetadata&lt;/b&gt;&lt;br&gt;Продукты · владельцы · схемы · SLA · lineage" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;spacing=8;fillColor=#fff0d2;strokeColor=#536779;fontColor=#182d3d;">
+          <mxGeometry as="geometry" x="580" y="420" width="505" height="96" />
+        </mxCell>
+        <mxCell id="edge0" value="WAL" parent="1" edge="1" source="erp" target="batch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#50677e;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge1" value="курс" parent="1" edge="1" source="fx" target="stream" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#50677e;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge2" value="mTLS · версионный batch" parent="1" edge="1" source="batch" target="lake" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#50677e;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge3" value="event time, dedup" parent="1" edge="1" source="stream" target="lake" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#50677e;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge4" value="снимки и признаки" parent="1" edge="1" source="lake" target="model" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#50677e;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge5" value="" parent="1" edge="1" source="model" target="bi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#50677e;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge6" value="метаданные таблиц" parent="1" edge="1" source="lake" target="catalog" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#50677e;fontSize=12;labelBackgroundColor=#ffffff;dashed=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge7" value="lineage и версии модели" parent="1" edge="1" source="model" target="catalog" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#50677e;fontSize=12;labelBackgroundColor=#ffffff;dashed=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Отказоустойчивость">
+    <mxGraphModel grid="1" page="1" pageWidth="1300" pageHeight="750">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="on" value="&lt;b&gt;Локальная площадка&lt;/b&gt;&lt;br&gt;PostgreSQL + реплика&lt;br&gt;Буфер суточных выгрузок" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;spacing=8;fillColor=#dcebf8;strokeColor=#536779;fontColor=#182d3d;">
+          <mxGeometry as="geometry" x="25" y="100" width="220" height="100" />
+        </mxCell>
+        <mxCell id="az1" value="&lt;b&gt;Зона A&lt;/b&gt;&lt;br&gt;Kafka 1 · приложение 1" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;spacing=8;fillColor=#d9f1e8;strokeColor=#536779;fontColor=#182d3d;">
+          <mxGeometry as="geometry" x="310" y="45" width="200" height="80" />
+        </mxCell>
+        <mxCell id="az2" value="&lt;b&gt;Зона B&lt;/b&gt;&lt;br&gt;Kafka 2 · приложение 2" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;spacing=8;fillColor=#d9f1e8;strokeColor=#536779;fontColor=#182d3d;">
+          <mxGeometry as="geometry" x="310" y="155" width="200" height="80" />
+        </mxCell>
+        <mxCell id="az3" value="&lt;b&gt;Зона C&lt;/b&gt;&lt;br&gt;Kafka 3" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;spacing=8;fillColor=#d9f1e8;strokeColor=#536779;fontColor=#182d3d;">
+          <mxGeometry as="geometry" x="310" y="265" width="200" height="80" />
+        </mxCell>
+        <mxCell id="state" value="&lt;b&gt;Основной регион&lt;/b&gt;&lt;br&gt;S3/Iceberg, HA PostgreSQL&lt;br&gt;Чекпойнты и метаданные" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;spacing=8;fillColor=#fff0d2;strokeColor=#536779;fontColor=#182d3d;">
+          <mxGeometry as="geometry" x="650" y="140" width="225" height="105" />
+        </mxCell>
+        <mxCell id="dr" value="&lt;b&gt;Резервный регион&lt;/b&gt;&lt;br&gt;Копии S3, WAL и Kafka&lt;br&gt;Тёплый резерв" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;spacing=8;fillColor=#eee4fa;strokeColor=#536779;fontColor=#182d3d;">
+          <mxGeometry as="geometry" x="1000" y="140" width="220" height="105" />
+        </mxCell>
+        <mxCell id="users" value="&lt;b&gt;Пользователи&lt;/b&gt;&lt;br&gt;Балансировщик&lt;br&gt;Последний успешный прогноз" parent="1" vertex="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=15;spacing=8;fillColor=#eee4fa;strokeColor=#536779;fontColor=#182d3d;">
+          <mxGeometry as="geometry" x="650" y="375" width="225" height="90" />
+        </mxCell>
+        <mxCell id="edge0" value="повтор выгрузки" parent="1" edge="1" source="on" target="az2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#50677e;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge1" value="RF=3" parent="1" edge="1" source="az1" target="state" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#50677e;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge2" value="min ISR=2" parent="1" edge="1" source="az2" target="state" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#50677e;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge3" value="acks=all" parent="1" edge="1" source="az3" target="state" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#50677e;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge4" value="асинхронная репликация" parent="1" edge="1" source="state" target="dr" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#50677e;fontSize=12;labelBackgroundColor=#ffffff;dashed=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge5" value="витрина" parent="1" edge="1" source="state" target="users" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#50677e;fontSize=12;labelBackgroundColor=#ffffff;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="edge6" value="переключение DNS" parent="1" edge="1" source="dr" target="users" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#50677e;fontSize=12;labelBackgroundColor=#ffffff;dashed=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
